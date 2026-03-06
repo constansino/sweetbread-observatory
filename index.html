@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>甜面包人物志</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #09090d;
+      --panel: rgba(18, 19, 25, 0.82);
+      --panel-strong: rgba(24, 24, 33, 0.92);
+      --ink: #f7f2e8;
+      --muted: #b9b0a2;
+      --acid: #d5ff5f;
+      --orange: #ff9b54;
+      --red: #ff5c57;
+      --line: rgba(255, 255, 255, 0.12);
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      --radius: 28px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(213, 255, 95, 0.12), transparent 26%),
+        radial-gradient(circle at 82% 18%, rgba(255, 155, 84, 0.12), transparent 24%),
+        radial-gradient(circle at 50% 80%, rgba(255, 92, 87, 0.08), transparent 28%),
+        linear-gradient(180deg, #09090d 0%, #101017 60%, #09090d 100%);
+      color: var(--ink);
+      font-family: 'Noto Serif SC', serif;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    body::before {
+      background:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(circle at center, black 30%, transparent 90%);
+      opacity: 0.38;
+    }
+
+    body::after {
+      opacity: 0.08;
+      background-image:
+        radial-gradient(circle at 10% 20%, #fff 0.6px, transparent 0.8px),
+        radial-gradient(circle at 80% 30%, #fff 0.6px, transparent 0.8px),
+        radial-gradient(circle at 60% 70%, #fff 0.6px, transparent 0.8px),
+        radial-gradient(circle at 25% 85%, #fff 0.6px, transparent 0.8px);
+      background-size: 180px 180px;
+      mix-blend-mode: screen;
+    }
+
+    .wrap {
+      width: min(calc(100% - 32px), var(--max));
+      margin: 0 auto;
+      padding: 34px 0 88px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      position: relative;
+      padding: 34px;
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + 6px);
+      background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)), var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      background:
+        linear-gradient(115deg, rgba(213,255,95,0.16), transparent 28%),
+        linear-gradient(300deg, rgba(255,155,84,0.18), transparent 34%);
+      z-index: 0;
+      opacity: 0.9;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: end;
+    }
+
+    .eyebrow,
+    .tag,
+    .tiny,
+    .stat-label,
+    .meta-label,
+    .quote-date,
+    .footer,
+    .chip,
+    .meter-label,
+    .watermark {
+      font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.08em;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--acid);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 30px;
+      height: 1px;
+      background: currentColor;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+      font-size: clamp(44px, 8vw, 92px);
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      max-width: 8.5ch;
+      text-wrap: balance;
+    }
+
+    .hero p {
+      margin: 18px 0 0;
+      max-width: 42rem;
+      font-size: 16px;
+      line-height: 1.9;
+      color: rgba(247, 242, 232, 0.82);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .tag {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--ink);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .badge-stack {
+      display: grid;
+      gap: 16px;
+      justify-items: end;
+    }
+
+    .hero-card,
+    .panel,
+    .quote-card,
+    .snapshot-card {
+      position: relative;
+      border: 1px solid var(--line);
+      background: var(--panel-strong);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    }
+
+    .hero-card {
+      width: min(100%, 360px);
+      padding: 22px;
+    }
+
+    .hero-card::before,
+    .panel::before,
+    .quote-card::before,
+    .snapshot-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), transparent 40%);
+      pointer-events: none;
+    }
+
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(213,255,95,0.08);
+      border: 1px solid rgba(213,255,95,0.22);
+      color: var(--acid);
+      font-size: 11px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero-card .big {
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1;
+      margin: 0;
+      font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+    }
+
+    .hero-card .small {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: rgba(247,242,232,0.72);
+    }
+
+    .section {
+      margin-top: 26px;
+      display: grid;
+      gap: 22px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .stat {
+      padding: 20px 20px 24px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat::after {
+      content: '';
+      position: absolute;
+      inset: auto -10% -40% auto;
+      width: 120px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(213,255,95,0.15), transparent 70%);
+    }
+
+    .stat-value {
+      display: block;
+      font-size: clamp(30px, 4.2vw, 50px);
+      line-height: 1;
+      font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-note {
+      color: rgba(247,242,232,0.7);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 22px;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      font-size: 12px;
+      color: var(--orange);
+      text-transform: uppercase;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .meta-item {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .meta-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .meta-value {
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--ink);
+    }
+
+    .lead-quote {
+      margin: 18px 0 0;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 18px;
+      line-height: 1.8;
+      position: relative;
+    }
+
+    .lead-quote::before {
+      content: '“';
+      position: absolute;
+      top: -20px;
+      left: 14px;
+      font-size: 74px;
+      color: rgba(213,255,95,0.18);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .observations {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .ob-card {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .ob-card h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .ob-card p {
+      margin: 0;
+      color: rgba(247,242,232,0.76);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .meter {
+      margin-top: 16px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+
+    .meter > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--acid), var(--orange));
+      box-shadow: 0 0 20px rgba(213,255,95,0.35);
+    }
+
+    .meter-label {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .quote-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .quote-card {
+      padding: 20px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateY(0);
+      transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+    }
+
+    .quote-card:hover,
+    .snapshot-card:hover,
+    .ob-card:hover,
+    .stat:hover {
+      transform: translateY(-4px);
+      border-color: rgba(213,255,95,0.26);
+      box-shadow: 0 22px 48px rgba(0,0,0,0.34);
+    }
+
+    .quote-topic {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--orange);
+      text-transform: uppercase;
+    }
+
+    .quote-text {
+      margin: 18px 0 0;
+      font-size: 15px;
+      line-height: 1.95;
+      color: rgba(247,242,232,0.88);
+    }
+
+    .quote-date {
+      margin-top: 22px;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .snapshot-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 18px;
+    }
+
+    .snapshot-card {
+      padding: 22px;
+    }
+
+    .snapshot-card h3 {
+      margin: 0 0 14px;
+      font-size: 26px;
+      line-height: 1.25;
+      font-family: 'Cormorant Garamond', 'Noto Serif SC', serif;
+    }
+
+    .snapshot-card p {
+      margin: 0;
+      color: rgba(247,242,232,0.78);
+      font-size: 14px;
+      line-height: 1.85;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: rgba(247,242,232,0.78);
+    }
+
+    .footer {
+      margin-top: 22px;
+      color: rgba(247,242,232,0.48);
+      font-size: 11px;
+      line-height: 1.9;
+      text-transform: uppercase;
+    }
+
+    .watermark {
+      position: absolute;
+      right: 22px;
+      bottom: 18px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.16);
+      text-transform: uppercase;
+    }
+
+    .accent {
+      color: var(--acid);
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .two-col,
+      .snapshot-grid,
+      .quote-grid,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .badge-stack {
+        justify-items: start;
+      }
+
+      .hero-card {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .wrap { width: min(calc(100% - 20px), var(--max)); padding-top: 20px; }
+      .hero, .panel, .snapshot-card, .quote-card { border-radius: 22px; }
+      .hero { padding: 22px; }
+      .meta-grid, .observations { grid-template-columns: 1fr; }
+      .quote-card { min-height: auto; }
+      h1 { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Public Trace Dossier</div>
+          <h1>甜面包人物志</h1>
+          <p>
+            一个不走挂人路线、只做<strong class="accent">公开发言风格观察</strong>的网页版本。
+            基于知乎公开可见页面碎片整理：看得出这是位<strong>高频输出、数码偏好、观点直球、长文耐受度极高</strong>的互联网表达者。
+          </p>
+          <div class="tag-row">
+            <span class="tag">Zhihu Public Profile</span>
+            <span class="tag">Answers 519</span>
+            <span class="tag">Pins 6849</span>
+            <span class="tag">Followers 1.1w</span>
+          </div>
+        </div>
+
+        <div class="badge-stack">
+          <div class="hero-card">
+            <div class="stamp">Field Summary</div>
+            <p class="big">数码区长贴脑</p>
+            <div class="small">
+              既会一句话开喷，也会突然切进“先说结论，再把背景拨回上世纪末”的解释模式。
+              风格像把论坛老哥、知乎答主和深夜想法流焊进同一台输出机。
+            </div>
+          </div>
+          <div class="hero-card">
+            <div class="stamp">Tone Marker</div>
+            <p class="big">直球 + 高频</p>
+            <div class="small">
+              个人签名已经先把气质写明白了：<strong>“喷子一个，看谁不爽就喷谁”</strong>。
+              但内容不只情绪，反而经常带一层技术判断和消费视角。
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="watermark">observatory build · yezi</div>
+    </section>
+
+    <section class="section stats">
+      <article class="stat">
+        <div class="stat-label">公开回答</div>
+        <span class="stat-value">519</span>
+        <div class="stat-note">不是偶发路过，是长期稳定输出。</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">公开想法</div>
+        <span class="stat-value">6849</span>
+        <div class="stat-note">短打频率极高，说明“想到就发”是常态。</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">关注者</div>
+        <span class="stat-value">1.1w</span>
+        <div class="stat-note">已经脱离纯自嗨区，具备稳定围观面。</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">累计赞同</div>
+        <span class="stat-value">27,768</span>
+        <div class="stat-note">说明并非只有火气，确实有人吃这套表达。</div>
+      </article>
+    </section>
+
+    <section class="section two-col">
+      <article class="panel">
+        <div class="section-title tiny">Identity Snapshot</div>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="meta-label">昵称</div>
+            <div class="meta-value">爆炸型百万甜面包</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">简介签名</div>
+            <div class="meta-value">喷子一个，看谁不爽就喷谁</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">自填领域</div>
+            <div class="meta-value">互联网 / 知乎 / 联合毁灭人</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">公开页面显示</div>
+            <div class="meta-value">IP 属地加拿大</div>
+          </div>
+        </div>
+        <div class="lead-quote">
+          这类账号的有趣之处，不在于“会不会喷”，而在于喷的时候往往还顺手附赠一套论证骨架。
+          情绪是门面，解释欲才是发动机。
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="section-title tiny">Behavioral Readings</div>
+        <div class="observations">
+          <div class="ob-card">
+            <h3>先说结论型</h3>
+            <p>从苹果发布会、极客湾、内存条、光驱这些公开片段看，常见结构是先给判断，再往后补背景、动机与行业脉络。</p>
+            <div class="meter"><span style="width:86%"></span></div>
+            <div class="meter-label">结构化解释欲 86%</div>
+          </div>
+          <div class="ob-card">
+            <h3>数码题材亲和度高</h3>
+            <p>手机、内存、显卡、光驱、媒体生态、AI 工具边界，题材高度偏技术消费与互联网评论区。</p>
+            <div class="meter"><span style="width:92%"></span></div>
+            <div class="meter-label">数码区驻场感 92%</div>
+          </div>
+          <div class="ob-card">
+            <h3>短打密度惊人</h3>
+            <p>6849 条想法不是普通活跃，是“脑子一有火花就先往外扔一下”的平台使用习惯。</p>
+            <div class="meter"><span style="width:95%"></span></div>
+            <div class="meter-label">碎片输出频率 95%</div>
+          </div>
+          <div class="ob-card">
+            <h3>态度显性不拐弯</h3>
+            <p>公开签名直接把攻击性和立场感写脸上，因此其内容给人的第一观感永远不是温吞，而是“先把刀亮出来”。</p>
+            <div class="meter"><span style="width:88%"></span></div>
+            <div class="meter-label">直球程度 88%</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section">
+      <article class="panel">
+        <div class="section-title tiny">Public Snippets / 摘录样本</div>
+        <div class="quote-grid">
+          <article class="quote-card">
+            <span class="quote-topic">AI / 工具边界</span>
+            <div class="quote-text">“最近在实际部署 OpenClaw 之后，发现并没有大家说的那么强大……对高权限场景来说，会发生更多需要谨慎看待的问题。”</div>
+            <div class="quote-date">2026-03-04 · 想法</div>
+          </article>
+          <article class="quote-card">
+            <span class="quote-topic">媒体生态 / 极客湾</span>
+            <div class="quote-text">“先说结论，不论怎么说捂嘴本身就是不好的行为，消费者确实应该有知情权……也可以看作病态媒体生态造成的结果。”</div>
+            <div class="quote-date">2026-02-28 · 回答</div>
+          </article>
+          <article class="quote-card">
+            <span class="quote-topic">苹果 / 发布会</span>
+            <div class="quote-text">“熟悉苹果的都知道，苹果的廉价仅仅是在苹果产品体系内的。”——这类句子很像典型平台老答主的开场锤。</div>
+            <div class="quote-date">2026-02-24 · 回答</div>
+          </article>
+          <article class="quote-card">
+            <span class="quote-topic">硬件史 / 光驱</span>
+            <div class="quote-text">“如果深入去思考的话会发现并不是主要原因……不妨把时间拨回到上世纪末本世纪初。” 一开口就是历史回溯模板。</div>
+            <div class="quote-date">2026-02-23 · 回答</div>
+          </article>
+          <article class="quote-card">
+            <span class="quote-topic">内存 / 行业判断</span>
+            <div class="quote-text">“D5 涨能理解，D4 也还说得通，D3/D2 的老古董都涨是不是有点过分了？” 既有吐槽味，也有供应链视角。</div>
+            <div class="quote-date">2026-02-18 · 回答</div>
+          </article>
+          <article class="quote-card">
+            <span class="quote-topic">想法流 / 即刻脑回路</span>
+            <div class="quote-text">“什么 NTR”——有时候又会突然极限短打，像把半句弹幕直接扔进公共时间线。</div>
+            <div class="quote-date">2026-02-23 · 想法</div>
+          </article>
+        </div>
+      </article>
+    </section>
+
+    <section class="section snapshot-grid">
+      <article class="snapshot-card">
+        <div class="section-title tiny">One-line Verdict</div>
+        <h3>这是个把 <span class="accent">数码区长贴解释欲</span>、<span class="accent">知乎答主式结构化表达</span>、和 <span class="accent">碎片化吐槽本能</span> 同时保留的人。</h3>
+        <p>
+          你能在她的公开内容里看到一种很稳定的反应链：先给态度，再给解释；先亮立场，再补材料。
+          所以看起来像“喷”，读下去却又经常进入技术分析、行业背景和消费者视角。
+        </p>
+      </article>
+
+      <article class="snapshot-card">
+        <div class="section-title tiny">Keyword Stack</div>
+        <p>
+          高频感受词不是柔和路线，而是：<strong>这波、先说结论、如果深入去思考、实际上、并不是主要原因、消费者知情权、病态生态、涨价逻辑、平台边界</strong>。
+          这些公开片段拼起来，人物气质就很明确了：不是慢热型，不是装温柔型，是带着锋利边缘的解释型选手。
+        </p>
+        <div class="chips">
+          <span class="chip">数码评论</span>
+          <span class="chip">长文耐受</span>
+          <span class="chip">态度外显</span>
+          <span class="chip">高频想法</span>
+          <span class="chip">AI 题材涉猎</span>
+          <span class="chip">平台原住民</span>
+        </div>
+      </article>
+    </section>
+
+    <div class="footer">
+      本页仅基于知乎公开可见信息碎片整理，属于风格观察页，不构成真实性背书，不含私密信息、不做黑历史归档。
+      视觉方案：夜色档案馆 / internet anthropology dossier.
+    </div>
+  </main>
+</body>
+</html>
